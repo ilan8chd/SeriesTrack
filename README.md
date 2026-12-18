@@ -315,8 +315,8 @@ Résultat au 18/12/2026 : 34 tests unitaires et 3 tests instrumentés, tous réu
 
 | Membre | Parties réalisées |
 |---|---|
-| **CHAHDI** Ilan | _à compléter_ |
-| **EL IDRISSI** Ziad | _à compléter_ |
+| **CHAHDI** Ilan | Choix de l'interface (thème « cinéma » noir et rouge, mise en page) ; relecture du code, du README et de la vidéo de démonstration, et propositions de corrections (affichage en paysage). |
+| **EL IDRISSI** Ziad | Idées et conception (fonctionnalités, écrans, organisation de l'application) ; tests de l'application et signalement des problèmes. |
 
 ---
 
