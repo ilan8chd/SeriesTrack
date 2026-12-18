@@ -40,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -78,6 +79,12 @@ private const val LOAD_MORE_THRESHOLD = 6
 
 /** Largeur minimale d'une affiche : 3 colonnes sur un téléphone, davantage sur tablette. */
 internal val GridMinCell = 112.dp
+
+/**
+ * Sur un écran bas (téléphone en paysage), des affiches un peu plus étroites : 3 colonnes tiennent
+ * dans le volet de la liste, et une rangée entière reste visible sous la recherche.
+ */
+internal val GridMinCellCompact = 96.dp
 internal val GridSpacing = 10.dp
 
 /**
@@ -85,12 +92,14 @@ internal val GridSpacing = 10.dp
  * L'écran ne connaît pas le NavController : il signale le clic sur une série avec [onShowClick].
  *
  * @param selectedPermalink série dont la fiche est affichée à côté (tablette / paysage)
+ * @param compactHeight écran bas (téléphone en paysage) : la grille se resserre
  */
 @Composable
 fun ShowListScreen(
     onShowClick: (permalink: String) -> Unit,
     modifier: Modifier = Modifier,
     selectedPermalink: String? = null,
+    compactHeight: Boolean = false,
     viewModel: ShowListViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -109,6 +118,7 @@ fun ShowListScreen(
         onUserMessageShown = viewModel::onUserMessageShown,
         modifier = modifier,
         selectedPermalink = selectedPermalink,
+        compactHeight = compactHeight,
     )
 }
 
@@ -128,9 +138,14 @@ fun ShowListContent(
     onUserMessageShown: () -> Unit,
     modifier: Modifier = Modifier,
     selectedPermalink: String? = null,
+    compactHeight: Boolean = false,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    // La barre du titre se replie quand on descend dans la grille et revient dès qu'on remonte :
+    // les affiches gagnent sa hauteur, ce qui compte surtout en paysage.
+    val topBarState = rememberTopAppBarState()
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topBarState)
+    val gridMinCell = if (compactHeight) GridMinCellCompact else GridMinCell
 
     // Message ponctuel (échec du rafraîchissement) : affiché une fois, puis retiré de l'état.
     val userMessage = (uiState as? ShowListUiState.Success)?.userMessage
@@ -187,6 +202,7 @@ fun ShowListContent(
             ) { state ->
                 when (state) {
                     ShowListUiState.Loading -> ShowGridSkeleton(
+                        minCellSize = gridMinCell,
                         contentPadding = PaddingValues(
                             start = 16.dp,
                             top = 8.dp,
@@ -220,6 +236,13 @@ fun ShowListContent(
                             onRefresh = onRefresh,
                             selectedPermalink = selectedPermalink,
                             bottomInset = innerPadding.calculateBottomPadding(),
+                            minCellSize = gridMinCell,
+                            onScrolledToTop = {
+                                // Grille revenue en haut (nouvelle recherche, bouton « Revenir en
+                                // haut ») : la barre du titre réapparaît avec elle.
+                                topBarState.heightOffset = 0f
+                                topBarState.contentOffset = 0f
+                            },
                         )
                     }
                 }
@@ -239,6 +262,8 @@ private fun ShowGrid(
     onRefresh: () -> Unit,
     selectedPermalink: String?,
     bottomInset: Dp,
+    minCellSize: Dp,
+    onScrolledToTop: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Une nouvelle recherche crée un nouvel état de défilement : on repart en haut de la grille.
@@ -246,7 +271,16 @@ private fun ShowGrid(
         val gridState = rememberLazyGridState()
         val scope = rememberCoroutineScope()
         val currentOnLoadMore by rememberUpdatedState(onLoadMore)
+        val currentOnScrolledToTop by rememberUpdatedState(onScrolledToTop)
         val showScrollToTop by remember { derivedStateOf { gridState.firstVisibleItemIndex > 8 } }
+
+        // Une nouvelle liste commence en haut : la barre du titre doit alors être visible.
+        // Après une rotation, la grille garde sa position et la barre son état.
+        LaunchedEffect(gridState) {
+            if (gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset == 0) {
+                currentOnScrolledToTop()
+            }
+        }
 
         // Pagination : quand le dernier élément visible approche de la fin, on demande la page
         // suivante. Le nombre d'éléments sert de clé : après chaque ajout, si l'on est encore en
@@ -269,7 +303,7 @@ private fun ShowGrid(
             modifier = modifier.fillMaxSize(),
         ) {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = GridMinCell),
+                columns = GridCells.Adaptive(minSize = minCellSize),
                 state = gridState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
@@ -303,7 +337,12 @@ private fun ShowGrid(
 
             ScrollToTopButton(
                 visible = showScrollToTop,
-                onClick = { scope.launch { gridState.animateScrollToItem(0) } },
+                onClick = {
+                    scope.launch {
+                        gridState.animateScrollToItem(0)
+                        currentOnScrolledToTop()
+                    }
+                },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = 16.dp, bottom = 16.dp + bottomInset),
@@ -409,7 +448,7 @@ private fun ScrollToTopButton(
 // ----- Aperçus -----
 
 @Composable
-private fun PreviewList(uiState: ShowListUiState, query: String = "") {
+private fun PreviewList(uiState: ShowListUiState, query: String = "", compactHeight: Boolean = false) {
     SeriesTrackTheme {
         ShowListContent(
             uiState = uiState,
@@ -422,8 +461,23 @@ private fun PreviewList(uiState: ShowListUiState, query: String = "") {
             onRetry = {},
             onRefresh = {},
             onUserMessageShown = {},
+            compactHeight = compactHeight,
         )
     }
+}
+
+@Preview(name = "Liste - volet gauche en paysage", widthDp = 420, heightDp = 411)
+@Composable
+private fun ShowListCompactPreview() {
+    PreviewList(
+        ShowListUiState.Success(
+            shows = PreviewData.shows,
+            query = "",
+            totalResults = 30411,
+            canLoadMore = true,
+        ),
+        compactHeight = true,
+    )
 }
 
 @Preview(name = "Liste - séries populaires", showSystemUi = true)

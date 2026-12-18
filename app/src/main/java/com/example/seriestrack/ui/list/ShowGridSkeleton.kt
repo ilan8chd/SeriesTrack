@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.seriestrack.R
 import com.example.seriestrack.ui.theme.SeriesTrackTheme
@@ -38,6 +39,7 @@ import com.example.seriestrack.ui.theme.SeriesTrackTheme
 @Composable
 fun ShowGridSkeleton(
     modifier: Modifier = Modifier,
+    minCellSize: Dp = GridMinCell,
     contentPadding: PaddingValues = PaddingValues(16.dp),
 ) {
     val loadingLabel = stringResource(R.string.loading)
@@ -57,7 +59,7 @@ fun ShowGridSkeleton(
     )
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = GridMinCell),
+        columns = GridCells.Adaptive(minSize = minCellSize),
         modifier = modifier
             .fillMaxSize()
             .clearAndSetSemantics { contentDescription = loadingLabel },

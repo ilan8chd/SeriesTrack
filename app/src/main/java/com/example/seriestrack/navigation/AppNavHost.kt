@@ -51,6 +51,9 @@ import com.example.seriestrack.ui.list.ShowListScreen
 /** Largeur à partir de laquelle la liste et la fiche s'affichent côte à côte (tablette, paysage). */
 private val TwoPaneMinWidth = 840.dp
 
+/** Hauteur sous laquelle l'écran est « bas » (téléphone en paysage) : la grille se resserre. */
+private val CompactMaxHeight = 480.dp
+
 /** Clé, dans le SavedStateHandle de la destination ShowList, de la série ouverte à côté. */
 private const val KEY_SELECTED_PERMALINK = "selected_permalink"
 
@@ -139,6 +142,9 @@ private fun ShowListDestination(
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val isTwoPane = maxWidth >= TwoPaneMinWidth
+        // Hauteur de la fenêtre et non de la grille : la grille s'agrandit quand la barre du titre
+        // se replie, et son nombre de colonnes ne doit pas changer pendant le défilement.
+        val isCompactHeight = maxHeight < CompactMaxHeight
 
         if (!isTwoPane && selectedPermalink != null) {
             // L'écran est redevenu étroit alors qu'une fiche était ouverte à droite :
@@ -155,6 +161,7 @@ private fun ShowListDestination(
             ShowListScreen(
                 onShowClick = { permalink -> if (isTwoPane) onSelect(permalink) else onOpenDetail(permalink) },
                 selectedPermalink = selectedPermalink.takeIf { isTwoPane },
+                compactHeight = isCompactHeight,
                 modifier = Modifier
                     .weight(if (isTwoPane) 0.45f else 1f)
                     // En deux volets, la liste ne touche pas le bord droit de l'écran.

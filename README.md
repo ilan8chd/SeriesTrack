@@ -31,7 +31,7 @@ fiche détaillée de chaque série. Aucune donnée n'est enregistrée sur l'appa
 
 | Nom | Prénom | Compte GitHub |
 |---|---|---|
-| **CHAHDI** | Ilan | _à compléter_ |
+| **CHAHDI** | Ilan | [ilan8chd](https://github.com/ilan8chd) |
 | **EL IDRISSI** | Ziad | _à compléter_ |
 
 ---
@@ -43,7 +43,8 @@ fiche détaillée de chaque série. Aucune donnée n'est enregistrée sur l'appa
 - Barre de recherche Material 3 (`OutlinedTextField`) en haut de l'écran, avec une icône pour effacer la saisie.
 - Sans recherche : les séries populaires (`most-popular`). Recherche validée au clavier : les résultats (`search`).
 - Effacer la recherche (icône ✕ ou champ vidé) ramène aux séries populaires.
-- `LazyVerticalGrid` adaptative (`GridCells.Adaptive(112.dp)` : 3 colonnes sur téléphone, davantage sur tablette) :
+- `LazyVerticalGrid` adaptative (`GridCells.Adaptive(112.dp)` : 3 colonnes sur téléphone, davantage sur tablette ;
+  96 dp sur un écran bas, pour garder 3 colonnes dans le volet de la liste en paysage) :
   l'affiche remplit la carte, avec en surimpression le nom, la chaîne, le pays (drapeau + nom en français) et le
   statut (pastille à point coloré : en cours, terminée, annulée, à confirmer, en développement).
 - Pagination : la page suivante se charge en approchant du bas de la grille, pour les populaires comme pour la
@@ -52,6 +53,8 @@ fiche détaillée de chaque série. Aucune donnée n'est enregistrée sur l'appa
   en bas de liste), erreur avec bouton « Réessayer » (y compris sur une page suivante), aucun résultat (avec bouton
   pour effacer la recherche).
 - En-tête « Séries populaires · 30 411 séries » ou « Résultats pour « arrow » · 7 séries », bouton de retour en haut.
+- La barre du titre se replie quand on descend dans la grille et revient dès qu'on remonte
+  (`enterAlwaysScrollBehavior`) : les affiches gagnent sa hauteur, ce qui compte surtout en paysage.
 - Un clic sur une série ouvre sa fiche.
 
 ### Interface : thème « cinéma »
@@ -245,7 +248,7 @@ com.example.seriestrack
 |---|---|---|
 | Recherche « en direct » avec délai | La recherche part 500 ms après la dernière frappe (`debounce`) ; valider au clavier ne relance pas la même requête. | `ShowListViewModel` (`init`, `showListFor`) |
 | Tirer pour rafraîchir | `PullToRefreshBox` : recharge la page 1 en gardant la liste ; en cas d'échec, Snackbar et liste conservée. | `ShowListScreen`, `ShowListViewModel.refresh()` |
-| Tablette / paysage | Au-delà de 840 dp de large : liste à gauche, fiche à droite (série sélectionnée mise en évidence). La rotation passe d'un mode à l'autre en gardant la série ouverte et la position de la grille. | `AppNavHost` (`ShowListDestination`, `DetailPane`) |
+| Tablette / paysage | Au-delà de 840 dp de large : liste à gauche, fiche à droite (série sélectionnée mise en évidence). La rotation passe d'un mode à l'autre en gardant la série ouverte et la position de la grille. Sur un écran bas (téléphone en paysage, moins de 480 dp de haut) : grille resserrée et en-tête de fiche horizontal (affiche à gauche, titre à droite), pour que les informations restent visibles sans défiler. | `AppNavHost` (`ShowListDestination`, `DetailPane`), `ShowDetailSections` (`DetailHeader`) |
 | Animations | Transitions glissées entre les écrans, `AnimatedContent` entre chargement / erreur / contenu, `animateItem()` sur les cartes, `AnimatedVisibility` (icône d'effacement, bouton de retour en haut), description qui se déplie (`animateContentSize`), fondu entre deux fiches en mode deux volets. | `AppNavHost`, `ShowListScreen`, `SearchField`, `ShowDetailSections` |
 | Injection de dépendances avec Hilt | `@HiltAndroidApp`, `@AndroidEntryPoint`, `@HiltViewModel`, `ShowRepository @Inject`, module `NetworkModule`. | `di`, `SeriesTrackApp`, ViewModels |
 
@@ -260,7 +263,7 @@ com.example.seriestrack
 | `modifier: Modifier = Modifier` | sur chaque composable réutilisable |
 | Chaînes dans `strings.xml` | tous les textes visibles, avec pluriels (`plurals`) |
 | `key` stable | `key = { it.id }` sur la grille ; clés uniques pour saisons, épisodes, genres, images |
-| Au moins trois `@Preview` | carte de série, états d'erreur, fiche détaillée, et d'autres (liste, chargement, aucun résultat, recherche, prochain épisode, saisons), en clair et en sombre |
+| Au moins trois `@Preview` | carte de série, états d'erreur, fiche détaillée, et d'autres (liste, chargement, aucun résultat, recherche, prochain épisode, saisons, volets en paysage), en clair et en sombre |
 | Aucune persistance | ni base de données, ni DataStore, ni SharedPreferences |
 
 **Tests unitaires** (`app/src/test`, lancés avec `gradlew testDebugUnitTest`) :

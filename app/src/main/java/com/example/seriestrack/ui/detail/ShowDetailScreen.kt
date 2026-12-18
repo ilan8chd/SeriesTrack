@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -46,6 +47,9 @@ import com.example.seriestrack.ui.components.toImageUrlOrNull
 import com.example.seriestrack.ui.components.youtubeUrl
 import com.example.seriestrack.ui.preview.PreviewData
 import com.example.seriestrack.ui.theme.SeriesTrackTheme
+
+/** Sous cette hauteur (téléphone en paysage), l'en-tête de la fiche passe à l'horizontale. */
+private val CompactHeaderMaxHeight = 480.dp
 
 /**
  * Écran 2 : fiche détaillée d'une série. Tout le contenu défile dans une seule LazyColumn,
@@ -161,8 +165,7 @@ private fun ShowDetailBody(
     val lastAirDate = remember(state.seasons) { state.seasons.lastOrNull()?.episodes?.lastOrNull()?.airDate }
     val layoutDirection = LocalLayoutDirection.current
 
-    LazyColumn(
-        state = listState,
+    BoxWithConstraints(
         // Le haut de la liste commence sous la barre : les en-têtes de saison s'y accrochent.
         modifier = modifier
             .fillMaxSize()
@@ -171,62 +174,72 @@ private fun ShowDetailBody(
                 top = contentPadding.calculateTopPadding(),
                 end = contentPadding.calculateEndPadding(layoutDirection),
             ),
-        contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp),
     ) {
-        item(key = "header", contentType = "header") {
-            DetailHeader(show = show)
-        }
-        if (trailerUrl != null) {
-            item(key = "trailer", contentType = "trailer") {
-                TrailerButton(url = trailerUrl, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        // Peu de hauteur (téléphone en paysage) : l'affiche et le titre passent côte à côte, pour
+        // que la suite de la fiche reste visible. La barre du haut ne se replie pas, donc cette
+        // hauteur ne change pas pendant le défilement.
+        val compactHeader = maxHeight < CompactHeaderMaxHeight
+
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 24.dp),
+        ) {
+            item(key = "header", contentType = "header") {
+                DetailHeader(show = show, compact = compactHeader)
             }
-        }
-        item(key = "facts", contentType = "facts") {
-            FactsSection(
-                show = show,
-                lastAirDate = lastAirDate,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-        }
-        if (genres.isNotEmpty()) {
-            item(key = "genres", contentType = "genres") {
-                GenresRow(genres = genres, modifier = Modifier.padding(vertical = 8.dp))
+            if (trailerUrl != null) {
+                item(key = "trailer", contentType = "trailer") {
+                    TrailerButton(url = trailerUrl, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                }
             }
-        }
-        item(key = "description", contentType = "description") {
-            DescriptionSection(
-                description = show.description,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-        }
-        show.countdown?.let { countdown ->
-            item(key = "next-episode", contentType = "next-episode") {
-                NextEpisodeCard(
-                    countdown = countdown,
+            item(key = "facts", contentType = "facts") {
+                FactsSection(
+                    show = show,
+                    lastAirDate = lastAirDate,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
-        }
-        if (pictures.isNotEmpty()) {
-            item(key = "gallery", contentType = "gallery") {
-                GallerySection(pictures = pictures, modifier = Modifier.padding(vertical = 8.dp))
+            if (genres.isNotEmpty()) {
+                item(key = "genres", contentType = "genres") {
+                    GenresRow(genres = genres, modifier = Modifier.padding(vertical = 8.dp))
+                }
             }
-        }
-        item(key = "episodes-title", contentType = "episodes-title") {
-            EpisodesTitle(seasons = state.seasons)
-        }
-        // Épisodes groupés par saison : l'en-tête de la saison reste accroché en haut
-        // pendant qu'on fait défiler ses épisodes.
-        state.seasons.forEach { season ->
-            stickyHeader(key = "season-${season.number}", contentType = "season") {
-                SeasonHeader(season = season)
+            item(key = "description", contentType = "description") {
+                DescriptionSection(
+                    description = show.description,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
             }
-            items(
-                items = season.episodes,
-                key = { episode -> "episode-${episode.season}-${episode.episode}" },
-                contentType = { "episode" },
-            ) { episode ->
-                EpisodeRow(episode = episode)
+            show.countdown?.let { countdown ->
+                item(key = "next-episode", contentType = "next-episode") {
+                    NextEpisodeCard(
+                        countdown = countdown,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            if (pictures.isNotEmpty()) {
+                item(key = "gallery", contentType = "gallery") {
+                    GallerySection(pictures = pictures, modifier = Modifier.padding(vertical = 8.dp))
+                }
+            }
+            item(key = "episodes-title", contentType = "episodes-title") {
+                EpisodesTitle(seasons = state.seasons)
+            }
+            // Épisodes groupés par saison : l'en-tête de la saison reste accroché en haut
+            // pendant qu'on fait défiler ses épisodes.
+            state.seasons.forEach { season ->
+                stickyHeader(key = "season-${season.number}", contentType = "season") {
+                    SeasonHeader(season = season)
+                }
+                items(
+                    items = season.episodes,
+                    key = { episode -> "episode-${episode.season}-${episode.episode}" },
+                    contentType = { "episode" },
+                ) { episode ->
+                    EpisodeRow(episode = episode)
+                }
             }
         }
     }
@@ -239,6 +252,14 @@ private fun ShowDetailBody(
 private fun ShowDetailPreview() {
     SeriesTrackTheme {
         ShowDetailContent(uiState = PreviewData.detailSuccess, onBack = {}, onRetry = {})
+    }
+}
+
+@Preview(name = "Fiche - volet droit en paysage", widthDp = 500, heightDp = 411)
+@Composable
+private fun ShowDetailCompactPreview() {
+    SeriesTrackTheme {
+        ShowDetailContent(uiState = PreviewData.detailSuccess, onBack = {}, onRetry = {}, isPane = true)
     }
 }
 

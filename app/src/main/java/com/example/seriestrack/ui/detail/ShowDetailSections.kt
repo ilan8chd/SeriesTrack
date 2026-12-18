@@ -63,6 +63,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.seriestrack.R
@@ -97,11 +98,15 @@ private const val PICTURE_RATIO = 275f / 180f
 /**
  * Image principale : l'affiche nette, posée sur une version agrandie et floutée d'elle-même
  * qui se fond dans le noir, avec le nom, la chaîne, le pays et le statut.
+ *
+ * @param compact écran bas (téléphone en paysage) : affiche à gauche et texte à droite,
+ *                au lieu de l'affiche centrée au-dessus du texte
  */
 @Composable
 internal fun DetailHeader(
     show: ShowDetails,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val imageUrl = show.imagePath.toImageUrlOrNull() ?: show.imageThumbnailPath.toImageUrlOrNull()
     val background = MaterialTheme.colorScheme.background
@@ -128,44 +133,82 @@ internal fun DetailHeader(
                     ),
                 ),
         )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Card(
-                shape = RoundedCornerShape(14.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
+        if (compact) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                ShowImage(
-                    url = imageUrl,
-                    contentDescription = stringResource(R.string.cd_poster, show.name),
-                    modifier = Modifier
-                        .width(150.dp)
-                        .aspectRatio(POSTER_RATIO),
-                )
+                HeaderPoster(imageUrl = imageUrl, showName = show.name, width = 96.dp)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    HeaderTitles(show = show, centered = false)
+                }
             }
-            Text(
-                text = show.name,
-                style = MaterialTheme.typography.headlineMedium,
-                textAlign = TextAlign.Center,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-            val subtitle = listOfNotNull(show.network, countryLabel(show.country, appLocale())).joinToString(" · ")
-            if (subtitle.isNotEmpty()) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                HeaderPoster(imageUrl = imageUrl, showName = show.name, width = 150.dp)
+                HeaderTitles(show = show, centered = true)
             }
-            StatusBadge(status = show.status)
         }
     }
+}
+
+/** L'affiche nette, dans une carte surélevée. */
+@Composable
+private fun HeaderPoster(
+    imageUrl: String?,
+    showName: String,
+    width: Dp,
+) {
+    Card(
+        shape = RoundedCornerShape(14.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
+    ) {
+        ShowImage(
+            url = imageUrl,
+            contentDescription = stringResource(R.string.cd_poster, showName),
+            modifier = Modifier
+                .width(width)
+                .aspectRatio(POSTER_RATIO),
+        )
+    }
+}
+
+/** Nom, chaîne · pays et statut : centrés sous l'affiche, ou alignés à sa droite. */
+@Composable
+private fun HeaderTitles(
+    show: ShowDetails,
+    centered: Boolean,
+) {
+    val textAlign = if (centered) TextAlign.Center else TextAlign.Start
+    Text(
+        text = show.name,
+        style = if (centered) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineSmall,
+        textAlign = textAlign,
+        maxLines = 3,
+        overflow = TextOverflow.Ellipsis,
+    )
+    val subtitle = listOfNotNull(show.network, countryLabel(show.country, appLocale())).joinToString(" · ")
+    if (subtitle.isNotEmpty()) {
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = textAlign,
+        )
+    }
+    StatusBadge(status = show.status)
 }
 
 /** Grand bouton rouge qui ouvre la bande-annonce dans YouTube (ou le navigateur). */
