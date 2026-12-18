@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fond de la fenêtre au lancement : le noir du thème « cinéma ». -->
+    <color name="window_background">#0E0E12</color>
+    <!-- Fond de l'icône de l'application. -->
+    <color name="ic_launcher_background">#141418</color>
+</resources>

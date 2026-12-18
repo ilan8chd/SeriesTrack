@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Règles de sauvegarde automatique (Android 11 et antérieurs).
+   SeriesTrack n'enregistre aucune donnée : il n'y a rien à sauvegarder.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="database" path="." />
+</full-backup-content>

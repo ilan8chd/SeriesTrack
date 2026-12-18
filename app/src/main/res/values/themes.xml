@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Thème de la fenêtre (avant que Compose dessine) : sombre, comme le thème Compose (ui/theme). -->
+    <style name="Theme.SeriesTrack" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+</resources>
