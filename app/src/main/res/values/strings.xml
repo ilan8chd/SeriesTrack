@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">SeriesTrack</string>
+    <!-- Langue des dates, nombres et noms de pays : la même que celle des textes ci-dessous. -->
+    <string name="format_locale" translatable="false">fr-FR</string>
+    <!-- Logo texte de la barre du haut : « SERIES » en blanc, « TRACK » en rouge. -->
+    <string name="wordmark_start" translatable="false">SERIES</string>
+    <string name="wordmark_end" translatable="false">TRACK</string>
+
+    <!-- Écran 1 : liste -->
+    <string name="search_placeholder">Rechercher une série…</string>
+    <string name="search_clear">Effacer la recherche</string>
+    <string name="list_title_popular">Séries populaires</string>
+    <string name="list_title_results">Résultats pour « %1$s »</string>
+    <plurals name="shows_count">
+        <item quantity="one">%1$s série</item>
+        <item quantity="many">%1$s séries</item>
+        <item quantity="other">%1$s séries</item>
+    </plurals>
+    <string name="loading_more">Chargement de la suite…</string>
+    <string name="end_of_list">Fin de la liste</string>
+    <string name="action_scroll_to_top">Revenir en haut de la liste</string>
+    <string name="unknown_network">Chaîne inconnue</string>
+    <string name="unknown_country">Pays inconnu</string>
+    <string name="empty_title">Aucun résultat</string>
+    <string name="empty_message">Aucune série ne correspond à « %1$s ». Vérifiez l’orthographe ou essayez un autre titre.</string>
+    <string name="empty_message_popular">Aucune série à afficher pour le moment.</string>
+    <string name="refresh_error">Rafraîchissement impossible : vérifiez votre connexion.</string>
+
+    <!-- Statuts renvoyés par l'API -->
+    <string name="status_running">En cours</string>
+    <string name="status_ended">Terminée</string>
+    <string name="status_canceled">Annulée</string>
+    <string name="status_tbd">À confirmer</string>
+    <string name="status_in_development">En développement</string>
+    <string name="status_new_series">Nouvelle série</string>
+
+    <!-- Écran 2 : fiche détaillée -->
+    <string name="action_back">Retour</string>
+    <string name="action_close">Fermer la fiche</string>
+    <string name="cd_poster">Affiche de %1$s</string>
+    <string name="cd_picture">Image extraite de la série</string>
+    <string name="not_available">—</string>
+    <string name="rating_value">%1$s/10</string>
+    <string name="rating_none">Pas encore notée</string>
+    <plurals name="votes_count">
+        <item quantity="one">%d vote</item>
+        <item quantity="many">%d votes</item>
+        <item quantity="other">%d votes</item>
+    </plurals>
+    <string name="runtime_value">%d min</string>
+    <string name="runtime_label">par épisode</string>
+    <string name="airing_label">Diffusion</string>
+    <string name="years_since">Depuis %d</string>
+    <string name="years_range">%1$d – %2$d</string>
+    <string name="detail_dates">Début : %1$s · Fin : %2$s</string>
+    <string name="date_unknown">non communiquée</string>
+    <string name="date_running">en cours</string>
+    <string name="date_last_episode">%1$s (dernier épisode)</string>
+    <string name="detail_trailer">Voir la bande-annonce</string>
+    <string name="detail_synopsis">Synopsis</string>
+    <string name="detail_no_description">Aucune description disponible.</string>
+    <string name="action_read_more">Lire la suite</string>
+    <string name="action_show_less">Réduire</string>
+    <string name="detail_next_episode">Prochain épisode</string>
+    <string name="episode_code">Saison %1$d · Épisode %2$d</string>
+    <string name="relative_today">Aujourd’hui</string>
+    <string name="relative_tomorrow">Demain</string>
+    <plurals name="relative_in_days">
+        <item quantity="one">Dans %d jour</item>
+        <item quantity="many">Dans %d jours</item>
+        <item quantity="other">Dans %d jours</item>
+    </plurals>
+    <string name="detail_gallery">Galerie</string>
+    <string name="detail_episodes">Épisodes</string>
+    <string name="detail_episodes_summary">%1$s · %2$s</string>
+    <string name="detail_no_episodes">Aucun épisode répertorié.</string>
+    <plurals name="episodes_count">
+        <item quantity="one">%d épisode</item>
+        <item quantity="many">%d épisodes</item>
+        <item quantity="other">%d épisodes</item>
+    </plurals>
+    <plurals name="seasons_count">
+        <item quantity="one">%d saison</item>
+        <item quantity="many">%d saisons</item>
+        <item quantity="other">%d saisons</item>
+    </plurals>
+    <string name="season_title">Saison %d</string>
+    <string name="season_specials">Épisodes spéciaux</string>
+    <string name="episode_untitled">Épisode %d</string>
+    <string name="episode_upcoming">À venir</string>
+    <string name="pane_placeholder">Choisissez une série pour afficher sa fiche ici.</string>
+
+    <!-- États communs -->
+    <string name="loading">Chargement…</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="error_title">Impossible de charger les données</string>
+    <string name="error_network">Vérifiez votre connexion Internet, puis réessayez.</string>
+    <string name="error_server">Le serveur EpisoDate ne répond pas correctement. Réessayez dans quelques instants.</string>
+    <string name="error_unexpected">La réponse du serveur est inattendue.</string>
+    <string name="error_show_not_found">Cette série est introuvable sur EpisoDate.</string>
+</resources>
