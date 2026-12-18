@@ -8,8 +8,10 @@ fiche détaillée de chaque série. Aucune donnée n'est enregistrée sur l'appa
 |:---:|:---:|:---:|:---:|:---:|
 | ![Liste](docs/screenshots/01-liste.png) | ![Recherche](docs/screenshots/02-recherche.png) | ![Fiche](docs/screenshots/03-fiche.png) | ![Épisodes](docs/screenshots/04-episodes.png) | ![Deux volets](docs/screenshots/05-paysage.png) |
 
-**Vidéo de démonstration** (2 à 3 min) : _lien à ajouter_ · **APK de debug** : voir la release
-[v1.0](../../releases) du dépôt.
+**▶ Vidéo de démonstration** (2 min 29, sans son, une légende par étape) :
+[SeriesTrack-demo.mp4](https://github.com/ilan8chd/SeriesTrack/releases/download/v1.0/SeriesTrack-demo.mp4)
+· **APK de debug** : [SeriesTrack-v1.0.apk](https://github.com/ilan8chd/SeriesTrack/releases/download/v1.0/SeriesTrack-v1.0.apk)
+— tous deux joints à la release [v1.0](https://github.com/ilan8chd/SeriesTrack/releases/tag/v1.0) du dépôt.
 
 ---
 
